@@ -1,0 +1,566 @@
+Set-Location "c:\scr\dashboard-project"<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>لوحة تحكم البيت الزراعي الذكي</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap');
+  :root{
+    --bg:#030712;
+    --card:#0d1526;
+    --muted:#95a4b3;
+    --accent:#16a34a;
+    --accent-2:#06b6d4;
+    --accent-3:#facc15;
+    --glass: rgba(255,255,255,0.05);
+    --glass-2: rgba(255,255,255,0.02);
+    --stroke: rgba(255,255,255,0.08);
+    --card-radius:16px;
+    font-family: 'Cairo', 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, Tahoma;
+  }
+  html,body{direction:rtl}
+  html,body{height:100%;background:var(--bg);color:#e6eef3;margin:0}
+  body{position:relative;overflow-x:hidden}
+  body::before,body::after{
+    content:"";position:fixed;inset:-10%;background:radial-gradient(circle at 15% 20%,rgba(22,163,74,0.25),transparent 45%),radial-gradient(circle at 80% 0%,rgba(6,182,212,0.18),transparent 45%),radial-gradient(circle at 70% 80%,rgba(250,204,21,0.12),transparent 40%);z-index:-2;filter:blur(0px);}
+  body::after{background:radial-gradient(circle at 30% 60%,rgba(255,255,255,0.04),transparent 45%),radial-gradient(circle at 80% 30%,rgba(15,118,110,0.15),transparent 40%);mix-blend-mode:screen;opacity:0.6;}
+  .noise-layer{position:fixed;inset:0;pointer-events:none;background-image:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"%3E%3Cfilter id="n" x="0" y="0" width="1" height="1"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="5" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="400" height="400" filter="url(%23n)" opacity="0.03"/%3E%3C/svg%3E');z-index:-1;}
+  *{box-sizing:border-box}
+  .app{display:flex;min-height:100vh;gap:24px;padding:28px;position:relative;z-index:1}
+  .app::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,0.04);border-radius:26px;pointer-events:none}
+  /* Sidebar */
+  .sidebar{width:260px;background:linear-gradient(195deg,rgba(8,20,34,0.95),rgba(5,10,18,0.9));border-radius:22px;padding:24px;border:1px solid rgba(255,255,255,0.05);box-shadow:0 20px 50px rgba(0,0,0,0.45);backdrop-filter:blur(20px);position:relative;overflow:hidden}
+  .sidebar::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(6,182,212,0.25),transparent 55%);opacity:0.7;pointer-events:none}
+  .brand{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+  .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#042023;box-shadow:0 10px 30px rgba(6,182,212,0.35)}
+  h1.title{font-size:17px;margin:0}
+  .sub{font-size:13px;color:var(--muted);margin-top:6px}
+  nav{margin-top:28px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+  .nav-btn{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:14px;color:var(--muted);cursor:pointer;border:1px solid transparent;transition:all .2s ease;font-weight:600;background:transparent}
+  .nav-btn.active,.nav-btn:hover{background:rgba(255,255,255,0.04);color:#f4fbff;border-color:rgba(255,255,255,0.08);box-shadow:0 8px 20px rgba(0,0,0,0.25)}
+  .nav-ico{width:18px;height:18px;display:inline-block;opacity:0.9;font-size:16px}
+  .side-footer{margin-top:auto;font-size:12px;color:var(--muted);text-align:center;padding-top:18px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,0.05)}
+  /* Main content */
+  .main{flex:1;display:flex;flex-direction:column;gap:24px}
+  .topbar{display:flex;align-items:stretch;justify-content:space-between;gap:18px}
+  .top-welcome{flex:1;background:linear-gradient(120deg,rgba(255,255,255,0.04),rgba(22,163,74,0.08) 40%,rgba(6,182,212,0.07));padding:26px;border-radius:24px;display:flex;gap:22px;align-items:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.05);backdrop-filter:blur(14px)}
+  .top-welcome::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(250,204,21,0.25),transparent 50%);opacity:.8;pointer-events:none}
+  .welcome-title{font-size:24px;margin:0;font-weight:700}
+  .status{font-size:14px;color:var(--muted);line-height:1.6}
+  .hero-avatar{width:80px;height:80px;border-radius:24px;background:linear-gradient(145deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#031b17;box-shadow:0 20px 40px rgba(6,182,212,0.35);position:relative;z-index:1}
+  .hero-copy{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+  .pulse-line{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(22,163,74,0.6);animation:pulse 2.4s infinite}
+  .pulse-dot.mini{width:8px;height:8px}
+  .hero-stats{display:flex;gap:16px;flex-wrap:wrap}
+  .hero-stat{min-width:120px;background:rgba(0,0,0,0.2);padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.04)}
+  .hero-stat .label{font-size:12px;color:var(--muted)}
+  .hero-stat .value{font-size:20px;font-weight:700}
+  .top-sidecards{width:360px;display:flex;flex-direction:column;gap:12px}
+  .panel-row{display:flex;gap:18px;align-items:stretch}
+  .side-panels{width:420px;display:flex;flex-direction:column;gap:16px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}
+  .card{background:linear-gradient(180deg,rgba(11,18,32,0.95),rgba(6,12,22,0.85));padding:18px;border-radius:18px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 15px 35px rgba(0,0,0,0.35);position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:-40% 10% auto;background:radial-gradient(circle,rgba(255,255,255,0.08),transparent 60%);opacity:0.6;pointer-events:none}
+  .card h3{margin:0;font-size:14px}
+  .card:hover{transform:translateY(-4px);transition:transform .25s ease}
+  .card.small{padding:16px}
+  .big{padding:24px;border-radius:24px}
+  button,select{font-family:inherit;color:inherit}
+  button{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#f8fbff;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;transition:all .2s ease;backdrop-filter:blur(8px)}
+  button:hover{background:rgba(22,163,74,0.14);border-color:rgba(22,163,74,0.4)}
+  .btn-ghost{background:rgba(255,255,255,0.02);border-color:rgba(255,255,255,0.05)}
+  .btn-ghost.danger{border-color:rgba(248,113,113,0.4);color:#fecaca}
+  .btn-ghost.danger:hover{background:rgba(248,113,113,0.18)}
+  .quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  /* Room grid */
+  .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .room-card{background:linear-gradient(160deg,rgba(7,26,31,0.95),rgba(9,16,31,0.92));padding:18px;border-radius:20px;cursor:pointer;border:1px solid rgba(255,255,255,0.04);transition:transform .2s ease, border-color .2s;background-blend-mode:screen;position:relative;overflow:hidden}
+  .room-card::before{content:"";position:absolute;inset:-30% -10% auto;height:120px;background:linear-gradient(90deg,rgba(6,182,212,0.2),transparent);opacity:0;transition:opacity .3s;transform:rotate(8deg)}
+  .room-card:hover{transform:translateY(-10px);border-color:rgba(6,182,212,0.5)}
+  .room-card:hover::before{opacity:1}
+  .room-title{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+  .room-sensor-line{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,0.05);padding:6px 12px;border-radius:999px;font-size:12px;color:var(--muted);border:1px solid rgba(255,255,255,0.08)}
+  .chip.accent{color:#052611;background:rgba(22,163,74,0.2);border-color:rgba(22,163,74,0.5)}
+  .chip.warn{color:#2a0a0a;background:rgba(248,113,113,0.2);border-color:rgba(248,113,113,0.45)}
+  .value{font-weight:700;font-size:18px}
+  /* Room detail */
+  .room-detail{display:none;flex-direction:column;gap:18px;background:rgba(0,0,0,0.25);padding:24px;border-radius:24px;border:1px solid rgba(255,255,255,0.04);backdrop-filter:blur(10px)}
+  .room-header{display:flex;justify-content:space-between;align-items:center}
+  .back-btn{background:transparent;border:1px solid rgba(255,255,255,0.2);padding:10px 14px;border-radius:12px;color:var(--muted);cursor:pointer}
+  .back-btn:hover{color:#fff;border-color:rgba(255,255,255,0.4)}
+  .sensors-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .gauge{background:linear-gradient(180deg,#08131b,#07141a);padding:18px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid rgba(255,255,255,0.04)}
+  .gauge .label{font-size:13px;color:var(--muted)}
+  .gauge canvas{width:100%;height:60px}
+  /* Manual controls */
+  .controls-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .control{background:linear-gradient(170deg,rgba(7,16,28,0.95),rgba(4,10,18,0.9));padding:18px;border-radius:18px;display:flex;flex-direction:column;gap:12px;align-items:center;border:1px solid rgba(255,255,255,0.05);box-shadow:0 15px 35px rgba(0,0,0,0.35)}
+  .toggle{width:70px;height:36px;background:rgba(255,255,255,0.06);border-radius:999px;position:relative;cursor:pointer;border:1px solid rgba(255,255,255,0.08);transition:all .18s}
+  .knob{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:all .18s;box-shadow:0 4px 15px rgba(0,0,0,0.45)}
+  .toggle.on{background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 10px 20px rgba(6,182,212,0.3)}
+  .toggle.on .knob{left:38px;background:#f7faff}
+  .control .label{font-size:13px;color:var(--muted)}
+  .badge-ring{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.1);font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:rgba(255,255,255,0.02)}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:999px}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,0.55);}70%{box-shadow:0 0 0 10px rgba(22,163,74,0);}100%{box-shadow:0 0 0 0 rgba(22,163,74,0);}}
+  @keyframes float{0%{transform:translateY(0);}50%{transform:translateY(-4px);}100%{transform:translateY(0);}}
+  /* footer small */
+  .small{font-size:12px;color:var(--muted)}
+  /* responsive */
+  @media (max-width:1000px){
+    .app{flex-direction:column;padding:16px}
+    .sidebar{width:100%;display:flex;flex-direction:row;align-items:flex-start;gap:16px}
+    .main{width:100%}
+    .topbar{flex-direction:column}
+    .top-sidecards{width:100%;flex-direction:row}
+    .panel-row{flex-direction:column}
+    .side-panels{width:100%}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .rooms{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .rooms{grid-template-columns:1fr}
+    .controls-grid{grid-template-columns:1fr}
+    .top-sidecards{flex-direction:column}
+    .top-welcome{flex-direction:column;align-items:flex-start}
+    .panel-row{gap:14px}
+  }
+</style>
+</head>
+<body>
+<div class="noise-layer"></div>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" role="navigation" aria-label="التنقل الرئيسي">
+    <div class="brand">
+      <div class="logo">SF</div>
+      <div>
+        <h1 class="title">لوحة تحكم المزرعة الذكية</h1>
+        <div class="sub">اللوحة الرئيسية</div>
+      </div>
+    </div>
+
+    <nav id="nav">
+  <div class="nav-btn active" data-view="home"><span class="nav-ico">🏠</span> الرئيسية</div>
+  <div class="nav-btn" data-view="monitor"><span class="nav-ico">📊</span> المراقبة</div>
+  <div class="nav-btn" data-view="manual"><span class="nav-ico">⚙️</span> التحكم اليدوي</div>
+  <div class="nav-btn" data-view="logs"><span class="nav-ico">📝</span> السجلات</div>
+    </nav>
+
+    <div class="side-footer">
+      <div id="connection">الحالة: <span id="connState" class="small">متصل</span></div>
+      <div style="margin-top:8px" class="small">نسخة محلية · غير مباشرة</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" role="main">
+    <!-- Topbar / welcome -->
+    <div class="topbar">
+      <div class="top-welcome">
+        <div class="hero-avatar">SF</div>
+        <div class="hero-copy">
+          <p class="welcome-title">مركز تحكم المزرعة الذكية</p>
+          <div class="status">لوحة تنفيذية بإشراف مركز التصنيع والاستشارات العلمية. كل غرفة مراقبة لحظية مع ضوء، حرارة، ورطوبة مدروسة.</div>
+          <div class="pulse-line">
+            <span class="pulse-dot"></span>
+            <span>اتصال مباشر بالمركز</span>
+            <span class="chip accent">تشغيل آلي 94%</span>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="label">المشغلات الآلية</div>
+              <div class="value">94%</div>
+            </div>
+            <div class="hero-stat">
+              <div class="label">متوسط الطاقة</div>
+              <div class="value">12.4 kWh</div>
+            </div>
+            <div class="hero-stat">
+              <div class="label">موثوقية الشبكة</div>
+              <div class="value">99.4%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="top-sidecards">
+        <div class="card small">
+          <div style="font-size:13px;color:var(--muted)">الخادم</div>
+          <div style="font-weight:700">cloud.example.local</div>
+          <div class="badge-ring" style="margin-top:12px"><span class="pulse-dot mini"></span>صحي · مشفر</div>
+        </div>
+        <div class="card small">
+          <div style="font-size:13px;color:var(--muted)">البوابة المحلية</div>
+          <div style="font-weight:700">RaspberryPi-01</div>
+          <div class="badge-ring" style="margin-top:12px">IP 192.168.1.88</div>
+        </div>
+        <div class="card small">
+          <div style="font-size:13px;color:var(--muted)">آخر مزامنة</div>
+          <div style="font-weight:700">قبل 12 ثانية</div>
+          <div class="badge-ring" style="margin-top:12px">مراقبة الأحداث 24/7</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Views container -->
+    <section id="views">
+      <!-- HOME -->
+      <section id="view-home" class="view">
+        <div class="panel-row">
+          <div class="card big" style="flex:1">
+            <h3>نظرة عامة</h3>
+            <div style="margin-top:12px;color:var(--muted)">إجراءات سريعة ولقطات حية</div>
+            <div class="cards" style="margin-top:12px">
+              <div class="card">
+                <div style="font-size:12px;color:var(--muted)">الغرف النشطة</div>
+                <div style="font-weight:800;font-size:16px">3</div>
+              </div>
+              <div class="card">
+                <div style="font-size:12px;color:var(--muted)">التنبيهات</div>
+                <div style="font-weight:800;font-size:16px;color:#ff7b7b">1</div>
+              </div>
+              <div class="card">
+                <div style="font-size:12px;color:var(--muted)">متوسط الحرارة</div>
+                <div style="font-weight:800;font-size:16px">24.7 °C</div>
+              </div>
+              <div class="card">
+                <div style="font-size:12px;color:var(--muted)">متوسط الرطوبة</div>
+                <div style="font-weight:800;font-size:16px">69 %</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-panels">
+            <div class="card quick-card">
+              <h3 style="margin-bottom:6px">تحكم سريع</h3>
+              <div class="status">زيارات مختصرة لأكثر الأوامر استخدامًا.</div>
+              <div class="quick-actions">
+                <button id="btnManualShortcut" class="btn-ghost">التحكم اليدوي</button>
+                <button id="btn-all-lights-off" class="btn-ghost danger">إيقاف جميع الأضواء</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin:0 0 6px 0">النشاط الأخير</h3>
+              <div style="margin-top:8px;color:var(--muted)">لا توجد تنبيهات حرجة. النظام يعمل بشكل طبيعي.</div>
+              <div class="badge-ring" style="margin-top:14px">آخر تحذير منذ 3 أيام · تم الإغلاق</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px">
+          <h3 style="margin:0 0 10px 0">الغرف</h3>
+          <div class="rooms" id="roomsContainer">
+            <!-- room cards injected here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- MONITORING -->
+      <section id="view-monitor" class="view" style="display:none">
+        <h3 style="margin:0 0 10px 0">المراقبة والتحليلات</h3>
+        <div class="rooms" id="roomsMonitor">
+          <!-- room cards injected here as well -->
+        </div>
+      </section>
+
+      <!-- ROOM DETAIL (single) -->
+      <section id="view-room-detail" class="view room-detail" style="display:none">
+        <div class="room-header">
+          <div>
+            <button class="back-btn" id="btnBack">← رجوع</button>
+            <h3 id="roomDetailTitle" style="display:inline-block;margin-left:12px">الغرفة</h3>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px" id="roomSub">الحالة: متصل</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="chip" id="roomTempBig">24.5 °C</div>
+            <div class="chip" id="roomHumBig">68 %</div>
+          </div>
+        </div>
+
+        <div class="sensors-grid" id="sensorsGrid" style="margin-top:14px">
+          <!-- sensor gauges -->
+        </div>
+
+        <div style="margin-top:12px">
+          <h4 style="margin:0 0 8px 0">المخطط المباشر (آخر 30 نقطة)</h4>
+          <canvas id="roomLiveChart" height="120" style="width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:10px"></canvas>
+        </div>
+      </section>
+
+      <!-- MANUAL -->
+      <section id="view-manual" class="view" style="display:none">
+        <h3 style="margin:0 0 10px 0">التحكم اليدوي</h3>
+        <div style="margin-bottom:10px;color:var(--muted)">اختر غرفة ثم تحكم بالمشغلات مباشرة</div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+          <select id="selectRoomForManual" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit">
+          </select>
+          <button id="btnLoadControls" class="nav-btn">تحميل عناصر التحكم</button>
+        </div>
+
+        <div class="controls-grid" id="controlsGrid">
+          <!-- control widgets -->
+        </div>
+      </section>
+
+      <!-- LOGS -->
+      <section id="view-logs" class="view" style="display:none">
+        <h3>سجل النشاطات</h3>
+        <div id="logList" style="margin-top:12px;max-height:320px;overflow:auto;padding-right:8px"></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+/*
+  Smart Farm UI Prototype
+  - Data model is mocked locally. Replace dataSource functions with real API calls.
+  - Features: rooms list, monitoring, room detail (gauges + chart), manual control toggles.
+*/
+
+// --------------------------- Mock data ---------------------------
+const rooms = [
+  { id: 'room1', name: 'Grow Room A', sensors: { temp:24.5, hum:68, light:450, pressure:1.2 }, actuators: { light:true, pump:false, fan:true, shade:false } },
+  { id: 'room2', name: 'Grow Room B', sensors: { temp:23.1, hum:70, light:520, pressure:1.0 }, actuators: { light:true, pump:true, fan:true, shade:false } },
+  { id: 'room3', name: 'Grow Room C', sensors: { temp:26.2, hum:65, light:390, pressure:1.4 }, actuators: { light:false, pump:false, fan:false, shade:true } },
+  // you can add more rooms here
+];
+const reservoir = { id:'tank1', name:'Reservoir', sensors:{ level:76, pH:6.2, ec:1.5 } };
+
+// small util
+const rnd = (v,dec=1)=> Math.round(v*Math.pow(10,dec))/Math.pow(10,dec);
+
+// actuator labels (Arabic)
+const actLabel = (a)=> ({ light:'الإضاءة', pump:'المضخة', fan:'المروحة', shade:'الستارة' }[a] || a);
+
+// --------------------------- UI wiring ---------------------------
+const navBtns = document.querySelectorAll('.nav-btn[data-view]');
+const setActiveNav = (view)=> navBtns.forEach(n=> n.classList.toggle('active', n.dataset.view===view));
+navBtns.forEach(b=>{
+  b.addEventListener('click',()=>{ const view = b.dataset.view; switchView(view); setActiveNav(view); });
+});
+const manualShortcut = document.getElementById('btnManualShortcut');
+if(manualShortcut){
+  manualShortcut.addEventListener('click',()=>{ switchView('manual'); setActiveNav('manual'); });
+}
+function switchView(view){
+  document.querySelectorAll('#views .view').forEach(v=>v.style.display='none');
+  document.getElementById('view-'+(view==='home'?'home':view)).style.display='block';
+  if(view==='home') renderRooms();
+  if(view==='monitor') renderRooms('monitor');
+  if(view==='manual') populateManual();
+  if(view==='logs') renderLogs();
+}
+
+// --------------------------- Rooms rendering ---------------------------
+function renderRooms(mode){
+  const cont = document.getElementById(mode==='monitor'?'roomsMonitor':'roomsContainer');
+  cont.innerHTML='';
+  const all = [...rooms, reservoir];
+  all.forEach(r=>{
+    const card = document.createElement('div');
+    card.className = 'room-card';
+    card.innerHTML = `<div class="room-title"><strong>${r.name}</strong><span class="small">${r.id}</span></div>`;
+    const line = document.createElement('div'); line.className='room-sensor-line';
+    if(r.sensors.temp!==undefined){
+      const status = r.sensors.temp>26 || r.sensors.temp<20 ? ' warn' : (r.sensors.temp>=22 && r.sensors.temp<=25 ? ' accent' : '');
+      const t = document.createElement('div'); t.className='chip'+status; t.innerHTML=`🌡 ${r.sensors.temp} °C`; line.appendChild(t);
+    }
+    if(r.sensors.hum!==undefined){
+      const status = (r.sensors.hum<55 || r.sensors.hum>75) ? ' warn' : '';
+      const h = document.createElement('div'); h.className='chip'+status; h.innerHTML=`💧 ${r.sensors.hum} %`; line.appendChild(h);
+    }
+    if(r.sensors.light!==undefined){
+      const l = document.createElement('div'); l.className='chip'; l.innerHTML=`💡 ${r.sensors.light} lx`; line.appendChild(l);
+    }
+    if(r.sensors.level!==undefined){
+      const status = r.sensors.level<40 ? ' warn' : (r.sensors.level>70 ? ' accent' : '');
+      const lv = document.createElement('div'); lv.className='chip'+status; lv.innerHTML=`📈 ${r.sensors.level} %`; line.appendChild(lv);
+    }
+    card.appendChild(line);
+    card.addEventListener('click',()=> openRoomDetail(r.id));
+    cont.appendChild(card);
+  });
+}
+
+// --------------------------- Room detail ---------------------------
+let currentRoom = null;
+let liveData = [];
+function openRoomDetail(id){
+  currentRoom = rooms.find(r=>r.id===id) || (id===reservoir.id?reservoir:null);
+  if(!currentRoom) return;
+  document.getElementById('view-home').style.display='none';
+  document.getElementById('view-monitor').style.display='none';
+  document.getElementById('view-manual').style.display='none';
+  document.getElementById('view-room-detail').style.display='flex';
+  document.getElementById('roomDetailTitle').textContent = currentRoom.name;
+  document.getElementById('roomSub').textContent = 'الحالة: متصل';
+  renderRoomSensors(currentRoom);
+  startLiveUpdates();
+}
+document.getElementById('btnBack').addEventListener('click',()=>{
+  document.getElementById('view-room-detail').style.display='none';
+  document.getElementById('view-home').style.display='block';
+});
+
+// create gauge cards
+function renderRoomSensors(r){
+  const grid = document.getElementById('sensorsGrid'); grid.innerHTML='';
+  const sensorsToShow = [];
+  if(r.sensors.temp!==undefined) sensorsToShow.push({key:'temp',label:'درجة الحرارة (°C)',unit:'°C',value:()=>r.sensors.temp});
+  if(r.sensors.hum!==undefined) sensorsToShow.push({key:'hum',label:'الرطوبة (%)',unit:'%',value:()=>r.sensors.hum});
+  if(r.sensors.light!==undefined) sensorsToShow.push({key:'light',label:'الضوء (lx)',unit:'lx',value:()=>r.sensors.light});
+  if(r.sensors.pressure!==undefined) sensorsToShow.push({key:'pressure',label:'الضغط (bar)',unit:'bar',value:()=>r.sensors.pressure});
+  if(r.sensors.level!==undefined) sensorsToShow.push({key:'level',label:'مستوى الخزان (%)',unit:'%',value:()=>r.sensors.level});
+  if(r.sensors.pH!==undefined) sensorsToShow.push({key:'pH',label:'pH',unit:'',value:()=>r.sensors.pH});
+  if(r.sensors.ec!==undefined) sensorsToShow.push({key:'ec',label:'التوصيل (mS/cm)',unit:'mS/cm',value:()=>r.sensors.ec});
+
+  sensorsToShow.forEach(s=>{
+    const el = document.createElement('div'); el.className='gauge';
+    el.innerHTML = `<div class="label">${s.label}</div><canvas data-key="${s.key}"></canvas><div class="value" id="val-${s.key}">${s.value()} ${s.unit}</div>`;
+    grid.appendChild(el);
+    drawSparkline(el.querySelector('canvas'), s.key);
+  });
+}
+
+// simple sparkline generator
+function drawSparkline(canvas, key){
+  canvas.width = canvas.clientWidth*2; canvas.height = 60*2;
+  const ctx = canvas.getContext('2d'); ctx.scale(2,2);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // initial empty
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  ctx.fillRect(0,0,canvas.clientWidth,60);
+  ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(4,40); ctx.lineTo(canvas.clientWidth-4,20); ctx.stroke();
+}
+
+// live chart (line) for room
+let liveChartCtx = document.getElementById('roomLiveChart').getContext('2d');
+function startLiveUpdates(){
+  liveData = [];
+  // seed
+  for(let i=0;i<30;i++) liveData.push(currentRoom.sensors.temp || 0);
+  updateRoomDetailDisplays();
+  if(window._liveTimer) clearInterval(window._liveTimer);
+  window._liveTimer = setInterval(()=> {
+    // simulate small variations
+    if(currentRoom.sensors.temp!==undefined) currentRoom.sensors.temp = rnd(currentRoom.sensors.temp + (Math.random()-0.5)*0.4,1);
+    if(currentRoom.sensors.hum!==undefined) currentRoom.sensors.hum = rnd(currentRoom.sensors.hum + (Math.random()-0.5)*0.6,1);
+    if(currentRoom.sensors.light!==undefined) currentRoom.sensors.light = Math.max(0, Math.round(currentRoom.sensors.light + (Math.random()-0.5)*20));
+    if(currentRoom.sensors.pressure!==undefined) currentRoom.sensors.pressure = rnd(currentRoom.sensors.pressure + (Math.random()-0.5)*0.05,2);
+    if(currentRoom.sensors.level!==undefined) currentRoom.sensors.level = Math.max(0, Math.min(100, rnd(currentRoom.sensors.level + (Math.random()-0.5)*1.5,1)));
+    if(currentRoom.sensors.pH!==undefined) currentRoom.sensors.pH = rnd(currentRoom.sensors.pH + (Math.random()-0.5)*0.02,2);
+    if(currentRoom.sensors.ec!==undefined) currentRoom.sensors.ec = rnd(currentRoom.sensors.ec + (Math.random()-0.5)*0.05,2);
+    // push temp to liveData
+    liveData.push(currentRoom.sensors.temp || 0); if(liveData.length>30) liveData.shift();
+    updateRoomDetailDisplays();
+    pushLog(`${currentRoom.name} — تم تحديث بيانات المستشعر.`);
+  }, 2200);
+}
+
+function updateRoomDetailDisplays(){
+  // update numeric tiles
+  for(const k in currentRoom.sensors){
+    const el = document.getElementById('val-'+k);
+    if(el) el.textContent = `${currentRoom.sensors[k]} ${k==='light'?'lx':k==='temp'?'°C':k==='hum'?'%':k==='pressure'?'bar':k==='level'?'%':''}`;
+  }
+  // draw live chart
+  drawLiveChart();
+}
+
+// draw simple line
+function drawLiveChart(){
+  const ctx = liveChartCtx;
+  const w = ctx.canvas.width; const h = ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.save(); ctx.scale(2,2);
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  ctx.fillRect(0,0,ctx.canvas.clientWidth,120);
+  ctx.beginPath();
+  const points = liveData.slice();
+  const max = Math.max(...points); const min = Math.min(...points);
+  const range = Math.max(1, max-min);
+  const step = ctx.canvas.clientWidth / (points.length-1 || 1);
+  ctx.moveTo(8, 100 - ((points[0]-min)/range)*80);
+  for(let i=1;i<points.length;i++){
+    const x = 8 + i* (ctx.canvas.clientWidth/(points.length-1));
+    const y = 100 - ((points[i]-min)/range)*80;
+    ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle='#06b6d4'; ctx.lineWidth = 2; ctx.stroke();
+  // area fill
+  ctx.globalAlpha = 0.08; ctx.fillStyle = '#06b6d4'; ctx.lineTo(ctx.canvas.clientWidth-8, 100); ctx.lineTo(8,100); ctx.fill(); ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+// --------------------------- Manual controls ---------------------------
+function populateManual(){
+  const sel = document.getElementById('selectRoomForManual'); sel.innerHTML='';
+  rooms.forEach(r=> {
+    const opt = document.createElement('option'); opt.value=r.id; opt.textContent=r.name; sel.appendChild(opt);
+  });
+}
+document.getElementById('btnLoadControls').addEventListener('click', ()=>{
+  const id = document.getElementById('selectRoomForManual').value;
+  loadControlsForRoom(id);
+});
+function loadControlsForRoom(id){
+  const r = rooms.find(x=>x.id===id); if(!r) return;
+  const grid = document.getElementById('controlsGrid'); grid.innerHTML='';
+  const acts = Object.keys(r.actuators);
+  acts.forEach(a=>{
+  const block = document.createElement('div'); block.className='control';
+  block.innerHTML = `<div style="font-weight:700">${actLabel(a)}</div><div class="label small">الحالة</div><div class="toggle" data-room="${r.id}" data-act="${a}"><div class="knob"></div></div>`;
+    const tog = block.querySelector('.toggle');
+    if(r.actuators[a]) tog.classList.add('on');
+    tog.addEventListener('click',()=>{
+      const isOn = tog.classList.toggle('on');
+      // update model
+      r.actuators[a] = isOn;
+      pushLog(`تحكم يدوي: ${r.name} → ${actLabel(a)} → ${isOn? 'تشغيل':'إيقاف'}`);
+    });
+    grid.appendChild(block);
+  });
+}
+
+// quick all lights off
+document.getElementById('btn-all-lights-off').addEventListener('click',()=>{
+  rooms.forEach(r=>{ if(r.actuators.light){ r.actuators.light=false; }});
+  pushLog('تم إيقاف جميع الأضواء (محاكاة)');
+  // if manual view open, reload controls
+  const sel = document.getElementById('selectRoomForManual'); if(sel.value) loadControlsForRoom(sel.value);
+});
+
+// --------------------------- Logs ---------------------------
+const logList = document.getElementById('logList');
+function pushLog(msg){
+  const t = new Date().toISOString().replace('T',' ').slice(0,19);
+  const item = document.createElement('div'); item.style.padding='8px 10px'; item.style.borderBottom='1px dashed rgba(255,255,255,0.03)'; item.innerHTML = `<strong style="color:var(--muted)">${t}</strong> — ${msg}`;
+  logList.prepend(item);
+}
+function renderLogs(){ logList.innerHTML=''; pushLog('تم تهيئة سجل النشاطات'); }
+
+// --------------------------- Init ---------------------------
+function init(){
+  renderRooms();
+  populateManual();
+  renderLogs();
+  // wire quick room open
+  document.getElementById('roomsContainer').addEventListener('click',(e)=>{});
+  // default show home
+}
+init();
+
+// expose open for debug
+window.openRoomDetail = openRoomDetail;
+</script>
+</body>
+</html>
